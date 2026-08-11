@@ -3,5 +3,6 @@ node_modules/
 playwright-report/
 test-results/
 data/*.xlsx
+!data/challenge.xlsx
 .env
 .auth/

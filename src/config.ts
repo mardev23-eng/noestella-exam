@@ -47,25 +47,28 @@ const config: AppConfig = {
     signUp: (process.env.AUTH_SIGNUP || 'false') === 'true'
   },
 
-  // Excel file that holds the 50 rows of data to submit.
+  // Excel file that holds the 50 rows of data to submit. The default is the
+  // real workbook downloaded from the challenge site (committed to the repo);
+  // `npm run generate-data` still produces a synthetic stand-in.
   excel: {
-    filePath: process.env.EXCEL_FILE || 'data/employee-data.xlsx',
-    sheetName: process.env.EXCEL_SHEET || 'Data'
+    filePath: process.env.EXCEL_FILE || 'data/challenge.xlsx',
+    sheetName: process.env.EXCEL_SHEET || 'data'
   },
 
   rows: parseInt(process.env.TOTAL_ROWS || '50', 10),
 
   // Maps each form input (identified by the semantic prefix of its dynamic id)
   // to the matching column header in the Excel file.
-  //   e.g. id="company_name_input_field_12"  ->  Excel column "Company Name"
+  //   e.g. id="company_name_input_field_12"  ->  Excel column "company_name"
+  // The default mapping matches the REAL challenge workbook (data/challenge.xlsx).
   fieldMapping: {
-    company_name: 'Company Name',
-    address: 'Address',
-    ein: 'EIN',
-    sector: 'Sector',
-    automation_tool: 'Automation Tool',
-    annual_saving: 'Annual Saving',
-    date: 'Date'
+    company_name: 'company_name',
+    address: 'company_address',
+    ein: 'employer_identification_number',
+    sector: 'sector',
+    automation_tool: 'automation_tool',
+    annual_saving: 'annual_automation_saving',
+    date: 'date_of_first_project'
   },
 
   // Browser / performance tuning.

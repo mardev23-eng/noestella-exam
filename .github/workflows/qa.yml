@@ -22,14 +22,17 @@ jobs:
       HEADLESS: 'true'
       TOTAL_ROWS: '5'
 
+    permissions:
+      contents: read
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -41,18 +44,17 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Generate test data (50 rows)
-        run: npm run generate-data -- 50
-
       - name: E2E tests (setup auth + smoke)
         run: npm run test:e2e
 
       - name: 5-row smoke run (library runner)
         run: npm test
 
-      - name: Upload test artifacts on failure
-        if: failure()
-        uses: actions/upload-artifact@v4
+      # Always upload the test evidence (HTML report, videos, traces, failure
+      # screenshots) so every run — green or red — has downloadable artifacts.
+      - name: Upload test artifacts
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
         with:
           name: test-artifacts
           path: |

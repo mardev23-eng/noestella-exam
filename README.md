@@ -27,17 +27,20 @@ npx playwright install chromium
 > policy, invoke the commands directly, e.g. `node src/index.js` instead of
 > `npm start`.
 
-## Generate the Excel data
+## Test data
 
-The repository ships a generator so the test data is reproducible:
+The repo ships the **real challenge workbook** at `data/challenge.xlsx` (50 rows,
+downloaded from the challenge site). It has one worksheet (`data`) with these
+columns:
+
+`employer_identification_number | company_name | sector | company_address | automation_tool | annual_automation_saving | date_of_first_project`
+
+A synthetic stand-in can still be generated if you want to swap the data:
 
 ```bash
 npm run generate-data        # writes data/employee-data.xlsx (50 rows, 7 columns)
+EXCEL_FILE=data/employee-data.xlsx EXCEL_SHEET=Data npm start
 ```
-
-The generated workbook has one sheet (`Data`) with the columns:
-
-`Company Name | Address | EIN | Sector | Automation Tool | Annual Saving | Date`
 
 ## Run
 
@@ -57,8 +60,8 @@ Optional environment variables (all have defaults, see `src/config.js`):
 | `AUTH_EMAIL`     | `aberon.badjo@gmail.com`           | Account email                    |
 | `AUTH_PASSWORD`  | `23Six907`                         | Account password                 |
 | `AUTH_SIGNUP`    | `false`                            | `true` creates a new account     |
-| `EXCEL_FILE`     | `data/employee-data.xlsx`          | Input workbook                   |
-| `EXCEL_SHEET`    | `Data`                             | Worksheet name                   |
+| `EXCEL_FILE`     | `data/challenge.xlsx`          | Input workbook               |
+| `EXCEL_SHEET`    | `data`                         | Worksheet name               |
 | `TOTAL_ROWS`     | `50`                               | Rounds to process                |
 | `HEADLESS`       | `true`                             | `false` shows the browser        |
 

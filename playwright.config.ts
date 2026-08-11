@@ -25,13 +25,18 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  reporter: [['list']],
+  reporter: [['list'], ['html', { open: 'never' }]],
 
   use: {
     baseURL: process.env.CHALLENGE_URL || 'https://www.theautomationchallenge.com/',
     viewport: { width: 1280, height: 900 },
     headless: true,
-    actionTimeout: 30000
+    actionTimeout: 30000,
+    // Capture a video + trace for every test so CI can inspect (and replay)
+    // the execution. Stored under test-results/ and uploaded as an artifact.
+    trace: 'on',
+    video: 'on',
+    screenshot: 'only-on-failure'
   },
 
   projects: [

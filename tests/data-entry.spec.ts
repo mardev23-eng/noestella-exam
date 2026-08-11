@@ -21,7 +21,7 @@ import { DataEntryPage } from '../src/pages/DataEntryPage';
 test('fills a round from Excel and advances by one', async ({ page }) => {
   test.skip(
     !fs.existsSync(config.excel.filePath),
-    `Excel file missing at ${config.excel.filePath} — run "npm run generate-data" first.`
+    `Excel file missing at ${config.excel.filePath} — expected it in the repo (data/challenge.xlsx).`
   );
 
   const rows = await readRows(config.excel.filePath, config.excel.sheetName);
