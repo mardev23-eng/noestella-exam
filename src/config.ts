@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Central configuration for the automation script.
  *
@@ -14,7 +12,7 @@
  * so only email + password are required.
  */
 
-import './env';
+import '@/env';
 
 /**
  * Reads a required environment variable, failing fast with a helpful message

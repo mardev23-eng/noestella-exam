@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Page Object: main data-entry form of The Automation Challenge.
  *
@@ -24,9 +22,9 @@
 
 import path from 'path';
 import type { Locator, Page } from 'playwright';
-import type { FieldMapping } from '../config';
-import type { FormRow } from '../excel-reader';
-import { handleRecaptchaIfPresent } from '../recaptcha-handler';
+import type { FieldMapping } from '@/config';
+import type { FormRow } from '@/excel-reader';
+import { handleRecaptchaIfPresent } from '@/recaptcha-handler';
 
 interface Point {
   x: number;

@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Module: loads environment variables for local development.
  *

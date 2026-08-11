@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Orchestrator (library runner) for the QA Automation Technical Test.
  *
@@ -21,10 +19,10 @@
  */
 
 import { chromium } from 'playwright';
-import config from './config';
-import { readRows } from './excel-reader';
-import { AuthPage } from './pages/AuthPage';
-import { DataEntryPage } from './pages/DataEntryPage';
+import config from '@/config';
+import { readRows } from '@/excel-reader';
+import { AuthPage } from '@/pages/AuthPage';
+import { DataEntryPage } from '@/pages/DataEntryPage';
 
 // Parse --rows N from the CLI.
 const args = process.argv.slice(2);

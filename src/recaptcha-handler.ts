@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Module: handles the random reCAPTCHA pop-up that the challenge page may show.
  *

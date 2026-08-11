@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Playwright configuration for the challenge project.
  *

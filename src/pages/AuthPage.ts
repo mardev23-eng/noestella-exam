@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Page Object: authentication modal of The Automation Challenge.
  *
@@ -14,7 +12,7 @@
  */
 
 import type { Locator, Page } from 'playwright';
-import type { AuthConfig } from '../config';
+import type { AuthConfig } from '@/config';
 
 export class AuthPage {
   private readonly page: Page;

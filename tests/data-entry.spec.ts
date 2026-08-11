@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * End-to-end spec: enters ALL 50 rows from the real challenge workbook
  * (data/challenge.xlsx) into the dynamic web form, one row per round, and
@@ -18,10 +16,10 @@
 
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
-import config from '../src/config';
-import { readRows } from '../src/excel-reader';
-import { AuthPage } from '../src/pages/AuthPage';
-import { DataEntryPage } from '../src/pages/DataEntryPage';
+import config from '@/config';
+import { readRows } from '@/excel-reader';
+import { AuthPage } from '@/pages/AuthPage';
+import { DataEntryPage } from '@/pages/DataEntryPage';
 
 test('enters all 50 Excel rows into the challenge form', async ({ page }) => {
   // 50 rounds + per-round value assertions; the site's own timer is 4 minutes.

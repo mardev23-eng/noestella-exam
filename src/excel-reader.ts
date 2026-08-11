@@ -1,5 +1,3 @@
-'use strict';
-
 /**
  * Module: reads the Excel workbook and returns one plain object per data row.
  *
@@ -9,7 +7,7 @@
  */
 
 import ExcelJS from 'exceljs';
-import config from './config';
+import config from '@/config';
 
 export type FormRow = Record<string, string>;
 
