@@ -35,13 +35,6 @@ columns:
 
 `employer_identification_number | company_name | sector | company_address | automation_tool | annual_automation_saving | date_of_first_project`
 
-A synthetic stand-in can still be generated if you want to swap the data:
-
-```bash
-npm run generate-data        # writes data/employee-data.xlsx (50 rows, 7 columns)
-EXCEL_FILE=data/employee-data.xlsx EXCEL_SHEET=Data npm start
-```
-
 ## Run
 
 ```bash
@@ -86,7 +79,6 @@ the site is isolated:
 | `src/pages/DataEntryPage.js` | Dynamic form filling, submit, round-waiting |
 | `src/recaptcha-handler.js` | Detects and clears the random reCAPTCHA pop-up |
 | `src/index.js` | Orchestrator / entry point |
-| `scripts/generate-data.js` | Regenerates `data/employee-data.xlsx` |
 
 ## Site quirks this script handles
 

@@ -5,7 +5,6 @@
   "main": "src/index.js",
   "scripts": {
     "start": "tsx src/index.ts",
-    "generate-data": "tsx scripts/generate-data.ts",
     "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit"
   },

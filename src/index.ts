@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   if (toProcess.length < totalRows) {
     throw new Error(
       `Excel file has only ${toProcess.length} rows but ${totalRows} were requested. ` +
-        'Regenerate it with: npm run generate-data -- 50'
+        `Expected ${totalRows} rows in ${config.excel.filePath}.`
     );
   }
 

@@ -62,8 +62,7 @@ const config: AppConfig = {
   },
 
   // Excel file that holds the 50 rows of data to submit. The default is the
-  // real workbook downloaded from the challenge site (committed to the repo);
-  // `npm run generate-data` still produces a synthetic stand-in.
+  // real workbook downloaded from the challenge site (committed to the repo).
   excel: {
     filePath: process.env.EXCEL_FILE || 'data/challenge.xlsx',
     sheetName: process.env.EXCEL_SHEET || 'data'
