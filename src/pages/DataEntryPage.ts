@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Page Object for the main data-entry form of The Automation Challenge.
+ * Page Object: main data-entry form of The Automation Challenge.
  *
  * The form always shows the same 7 semantic fields:
  *   company_name, address, ein, sector, automation_tool, annual_saving, date
@@ -22,19 +22,33 @@
  *     right after Submit, so we simply fill it again.
  */
 
-const { handleRecaptchaIfPresent } = require('../recaptcha-handler');
+import path from 'path';
+import type { Locator, Page } from 'playwright';
+import type { FieldMapping } from '../config';
+import type { FormRow } from '../excel-reader';
+import { handleRecaptchaIfPresent } from '../recaptcha-handler';
 
-class DataEntryPage {
-  /**
-   * @param {import('playwright').Page} page
-   * @param {object} fieldMapping config.fieldMapping from config.js
-   */
-  constructor(page, fieldMapping) {
+interface Point {
+  x: number;
+  y: number;
+}
+
+interface FailureState {
+  buttons: string[];
+  iframes: string[];
+  dialogs: string[];
+}
+
+export class DataEntryPage {
+  private readonly page: Page;
+  private readonly mapping: FieldMapping;
+
+  constructor(page: Page, fieldMapping: FieldMapping) {
     this.page = page;
     this.mapping = fieldMapping; // { formPrefix: excelColumnName }
   }
 
-  _roundCounterButton(roundNumber) {
+  private roundCounterButton(roundNumber: number): Locator {
     return this.page.getByRole('button', {
       name: new RegExp(`^Round ${roundNumber} of 50$`)
     });
@@ -42,53 +56,63 @@ class DataEntryPage {
 
   /**
    * Resolves the id of the REAL visible input for a semantic prefix.
-   * @returns {Promise<string|null>}
+   * @returns the element id, or null if no visible input exists yet
    */
-  async _resolveFieldId(prefix) {
-    return this.page.evaluate((p) => {
-      const els = [...document.querySelectorAll(`input[id^="${p}_input_field_"]`)];
-      const real = els.find((el) => el.offsetParent !== null && el.getBoundingClientRect().width > 0);
+  private async resolveFieldId(prefix: string): Promise<string | null> {
+    return this.page.evaluate((p: string) => {
+      const els = [...document.querySelectorAll<HTMLInputElement>(`input[id^="${p}_input_field_"]`)];
+      const real = els.find(
+        (el) => el.offsetParent !== null && el.getBoundingClientRect().width > 0
+      );
       return real ? real.id : null;
     }, prefix);
   }
 
   /**
    * Waits until the current round's form is fully rendered (all 7 real
-   * inputs exist and the Submit button is available).
+   * inputs exist).
    */
-  async _waitForRoundForm(timeoutMs) {
+  private async waitForRoundForm(timeoutMs: number): Promise<void> {
     const prefixes = Object.keys(this.mapping);
     await this.page.waitForFunction(
-      (list) => list.every((p) =>
-        [...document.querySelectorAll(`input[id^="${p}_input_field_"]`)]
-          .some((el) => el.offsetParent !== null && el.getBoundingClientRect().width > 0)
-      ),
+      (list: string[]) =>
+        list.every((p) =>
+          [...document.querySelectorAll<HTMLInputElement>(`input[id^="${p}_input_field_"]`)].some(
+            (el) => el.offsetParent !== null && el.getBoundingClientRect().width > 0
+          )
+        ),
       prefixes,
       { timeout: timeoutMs }
     );
   }
 
-  /** Starts the challenge (round 1). The auth modal must already be closed. */
-  async start() {
+  /**
+   * Starts the challenge (round 1). Idempotent: if a round is already in
+   * progress (counter visible), it does nothing — clicking "Start" in the
+   * middle of a challenge would reset the run to the Start screen.
+   * The auth modal must already be closed.
+   */
+  async start(): Promise<void> {
+    if ((await this.roundCounterText()) !== null) return;
     await this.page.getByRole('button', { name: 'Start' }).click({ timeout: 20000 });
-    await this._waitForRoundForm(30000);
+    await this.waitForRoundForm(30000);
   }
 
   /**
    * Fills the current round's form from one Excel row.
-   * @param {Record<string,string>} row keyed by semantic prefix
+   * @param row values keyed by semantic prefix
    */
-  async fillRound(row) {
+  async fillRound(row: FormRow): Promise<void> {
     for (const prefix of Object.keys(this.mapping)) {
       const value = row[prefix];
       if (value === undefined || value === '') {
         throw new Error(`Row is missing a value for field "${prefix}"`);
       }
-      const id = await this._resolveFieldId(prefix);
+      const id = await this.resolveFieldId(prefix);
       if (!id) {
         // Form may have been mid-render; wait and retry once.
-        await this._waitForRoundForm(10000);
-        const retried = await this._resolveFieldId(prefix);
+        await this.waitForRoundForm(10000);
+        const retried = await this.resolveFieldId(prefix);
         if (!retried) {
           throw new Error(`Could not locate visible input for field "${prefix}"`);
         }
@@ -112,11 +136,11 @@ class DataEntryPage {
    * trusted input events, which Bubble's workflow reliably processes — a plain
    * DOM `.click()` (isTrusted=false) is NOT sufficient and leaves the round
    * stuck after clearing the form.
-   * @returns {Promise<boolean>} whether a visible Submit button was clicked
+   * @returns whether a visible Submit button was clicked
    */
-  async _clickSubmit() {
-    const box = await this.page.evaluate(() => {
-      const button = [...document.querySelectorAll('button')].find(
+  private async clickSubmit(): Promise<boolean> {
+    const box = await this.page.evaluate((): Point | null => {
+      const button = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
         (b) =>
           (b.innerText || '').trim() === 'Submit' &&
           b.offsetParent !== null &&
@@ -144,16 +168,16 @@ class DataEntryPage {
    * the real inputs being cleared and the Submit button disappearing (the
    * app moves to a completion state).
    *
-   * @param {number} roundNumber 1-based round that is being submitted
+   * @param roundNumber 1-based round that is being submitted
    */
-  async submit(roundNumber) {
+  async submit(roundNumber: number): Promise<void> {
     const isLast = roundNumber === 50;
     const deadline = Date.now() + 30000;
     let clickCount = 0;
 
     while (Date.now() < deadline) {
       // Already accepted on a previous attempt?
-      if (await this._submissionAccepted(isLast, roundNumber)) return;
+      if (await this.submissionAccepted(isLast, roundNumber)) return;
 
       // Clear a reCAPTCHA pop-up that is gating the round (may appear async).
       const res = await handleRecaptchaIfPresent(this.page);
@@ -162,11 +186,11 @@ class DataEntryPage {
       }
 
       // Click the visible Submit button (trusted mouse events).
-      const clicked = await this._clickSubmit();
+      const clicked = await this.clickSubmit();
       if (clicked) {
         clickCount++;
         await this.page.waitForTimeout(700);
-        if (await this._submissionAccepted(isLast, roundNumber)) return;
+        if (await this.submissionAccepted(isLast, roundNumber)) return;
       } else {
         // Submit button gone means the round completed (final round) — or the
         // form is mid-render; brief wait, then re-check.
@@ -175,22 +199,25 @@ class DataEntryPage {
     }
 
     // Dump page state for diagnosis before throwing.
-    const state = await this.page.evaluate(() => ({
-      buttons: [...document.querySelectorAll('button')]
+    const state = await this.page.evaluate((): FailureState => ({
+      buttons: [...document.querySelectorAll<HTMLButtonElement>('button')]
         .filter((b) => b.offsetParent !== null)
         .map((b) => (b.innerText || '').trim().slice(0, 40))
         .slice(0, 15),
-      iframes: [...document.querySelectorAll('iframe')]
+      iframes: [...document.querySelectorAll<HTMLIFrameElement>('iframe')]
         .map((f) => f.src)
         .filter(Boolean)
         .slice(0, 5),
-      dialogs: [...document.querySelectorAll('[role="dialog"], .bubble-element, .modal')]
+      dialogs: [...document.querySelectorAll<HTMLElement>('[role="dialog"], .bubble-element, .modal')]
         .filter((d) => d.offsetParent !== null)
         .map((d) => (d.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 120))
-        .slice(0, 5),
+        .slice(0, 5)
     }));
     await this.page
-      .screenshot({ path: require('path').join(__dirname, '..', '..', 'failure-state.png'), fullPage: false })
+      .screenshot({
+        path: path.join(__dirname, '..', '..', 'failure-state.png'),
+        fullPage: false
+      })
       .catch(() => {});
     throw new Error(
       `[round ${roundNumber}] submission not accepted after ${clickCount} click(s) within 30s\n` +
@@ -199,9 +226,9 @@ class DataEntryPage {
   }
 
   /** True when the round's submission has been accepted by the app. */
-  async _submissionAccepted(isLast, roundNumber) {
+  private async submissionAccepted(isLast: boolean, roundNumber: number): Promise<boolean> {
     if (!isLast) {
-      return (await this._roundCounterButton(roundNumber + 1).count()) > 0;
+      return (await this.roundCounterButton(roundNumber + 1).count()) > 0;
     }
     return this.evaluateLastRoundAccepted();
   }
@@ -211,16 +238,16 @@ class DataEntryPage {
    * disappeared and no visible input still holds a value (the app has moved
    * to a completion state and cleared the form).
    */
-  async evaluateLastRoundAccepted() {
-    return this.page.evaluate(() => {
-      const submitVisible = [...document.querySelectorAll('button')].some(
+  async evaluateLastRoundAccepted(): Promise<boolean> {
+    return this.page.evaluate((): boolean => {
+      const submitVisible = [...document.querySelectorAll<HTMLButtonElement>('button')].some(
         (b) =>
           (b.innerText || '').trim() === 'Submit' &&
           b.offsetParent !== null &&
           b.getBoundingClientRect().width > 0
       );
       if (submitVisible) return false;
-      const anyValue = [...document.querySelectorAll('input')].some(
+      const anyValue = [...document.querySelectorAll<HTMLInputElement>('input')].some(
         (i) => i.offsetParent !== null && i.value !== ''
       );
       return !anyValue;
@@ -230,24 +257,21 @@ class DataEntryPage {
   /**
    * Waits until the round counter advances to `nextRound` (i.e. the previous
    * submission was accepted and the next form is ready).
-   * @param {number} nextRound e.g. 3 when round 2 was just submitted
+   * @param nextRound e.g. 3 when round 2 was just submitted
    */
-  async waitForNextRound(nextRound) {
-    await this._roundCounterButton(nextRound).waitFor({ state: 'visible', timeout: 25000 });
+  async waitForNextRound(nextRound: number): Promise<void> {
+    await this.roundCounterButton(nextRound).waitFor({ state: 'visible', timeout: 25000 });
     // Make sure the freshly rendered fields are ready for the next fill.
-    await this._waitForRoundForm(15000);
+    await this.waitForRoundForm(15000);
     // Bubble still runs layout/velocity animations on the new round; a short
     // settle keeps the very next Submit click from racing the re-render.
     await this.page.waitForTimeout(400);
   }
 
   /** Text of the visible round counter button, e.g. "Round 4 of 50". */
-  async roundCounterText() {
+  async roundCounterText(): Promise<string | null> {
     const counter = this.page.getByRole('button', { name: /Round \d+ of 50/ });
     if ((await counter.count()) === 0) return null;
     return (await counter.first().innerText()).trim();
   }
 }
-
-module.exports = { DataEntryPage };
-

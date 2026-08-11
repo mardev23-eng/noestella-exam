@@ -1,0 +1,62 @@
+name: QA Automation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  automation:
+    name: Run automation + tests
+    runs-on: ubuntu-latest
+
+    # Environment for CI/CD — values are injected here (not in a committed
+    # .env). GitHub secrets provide the credentials; if unset, the script
+    # falls back to its defaults (see src/config.ts).
+    env:
+      CHALLENGE_URL: https://www.theautomationchallenge.com/
+      AUTH_EMAIL: ${{ secrets.AUTH_EMAIL }}
+      AUTH_PASSWORD: ${{ secrets.AUTH_PASSWORD }}
+      AUTH_SIGNUP: 'false'
+      HEADLESS: 'true'
+      TOTAL_ROWS: '5'
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Generate test data (50 rows)
+        run: npm run generate-data -- 50
+
+      - name: E2E tests (setup auth + smoke)
+        run: npm run test:e2e
+
+      - name: 5-row smoke run (library runner)
+        run: npm test
+
+      - name: Upload test artifacts on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-artifacts
+          path: |
+            test-results/
+            playwright-report/
+            failure-state.png
+          if-no-files-found: ignore

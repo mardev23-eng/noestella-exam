@@ -4,9 +4,11 @@
   "description": "Playwright (Node.js) script that reads 50 rows from an Excel file and submits them into the dynamic web form at https://www.theautomationchallenge.com/",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
-    "generate-data": "node scripts/generate-data.js",
-    "test": "node src/index.js --rows 5"
+    "start": "tsx src/index.ts",
+    "generate-data": "tsx scripts/generate-data.ts",
+    "test": "tsx src/index.ts --rows 5",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit"
   },
   "keywords": [
     "playwright",
@@ -16,7 +18,14 @@
   ],
   "license": "MIT",
   "dependencies": {
+    "dotenv": "^17.4.2",
     "exceljs": "^4.4.0",
     "playwright": "^1.62.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.2.0",
+    "tsx": "^4.23.12",
+    "typescript": "^7.0.2"
   }
 }

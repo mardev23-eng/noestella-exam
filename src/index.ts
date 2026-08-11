@@ -1,39 +1,42 @@
 'use strict';
 
 /**
- * Orchestrator for the QA Automation Technical Test.
+ * Orchestrator (library runner) for the QA Automation Technical Test.
  *
- * Reads 50 rows from the Excel file and submits each one into the dynamic
- * web form on https://www.theautomationchallenge.com/, logging in first.
+ * Reads N rows (default 50) from the Excel file and submits each one into
+ * the dynamic web form on https://www.theautomationchallenge.com/, logging
+ * in first.
  *
  * Flow:
  *   browser -> auth (sign up / log in) -> Start -> for each row:
  *   fill 7 fields -> Submit -> wait for the next round -> repeat.
  *
- * Design pattern: Page Object Model (POM) with a thin orchestrator.
+ * Design pattern: Page Object Model (POM) + small modules, with a thin
+ * orchestrator.
  *
  * Usage:
- *   node src/index.js                  # full 50-row run
- *   node src/index.js --rows 5         # smoke run with only 5 rows
- *   HEADLESS=false node src/index.js   # watch the run in a visible browser
+ *   npm start                       # full 50-row run
+ *   npm test                        # smoke run with only 5 rows
+ *   node src/index.ts --rows 10     # any custom row count
+ *   HEADLESS=false npm start        # watch the run in a visible browser
  */
 
-const { chromium } = require('playwright');
-const config = require('./config');
-const { readRows } = require('./excel-reader');
-const { AuthPage } = require('./pages/AuthPage');
-const { DataEntryPage } = require('./pages/DataEntryPage');
+import { chromium } from 'playwright';
+import config from './config';
+import { readRows } from './excel-reader';
+import { AuthPage } from './pages/AuthPage';
+import { DataEntryPage } from './pages/DataEntryPage';
 
 // Parse --rows N from the CLI.
 const args = process.argv.slice(2);
 const rowsArgIdx = args.indexOf('--rows');
 const totalRows = rowsArgIdx !== -1 ? parseInt(args[rowsArgIdx + 1], 10) : config.rows;
 
-function elapsed(start) {
+function elapsed(start: number): string {
   return ((Date.now() - start) / 1000).toFixed(1);
 }
 
-async function main() {
+async function main(): Promise<void> {
   const startTime = Date.now();
 
   // --- 1. Load test data from Excel ---------------------------------------
@@ -103,8 +106,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+main().catch((err: Error) => {
   console.error(`FATAL: ${err.message}`);
   process.exit(1);
 });
-

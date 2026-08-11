@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * Page Object for the authentication modal of The Automation Challenge.
+ * Page Object: authentication modal of The Automation Challenge.
  *
  * Flow observed on the live site:
  *   1. Clicking "Start" opens a SIGN UP / LOG IN modal.
@@ -12,30 +12,32 @@
  *      name instead of "SIGN UP OR LOGIN".
  */
 
-class AuthPage {
-  /**
-   * @param {import('playwright').Page} page
-   * @param {object} authConfig config.auth from config.js
-   */
-  constructor(page, authConfig) {
+import type { Locator, Page } from 'playwright';
+import type { AuthConfig } from '../config';
+
+export class AuthPage {
+  private readonly page: Page;
+  private readonly auth: AuthConfig;
+
+  constructor(page: Page, authConfig: AuthConfig) {
     this.page = page;
     this.auth = authConfig;
   }
 
   /** Selector helpers (kept as methods so they read like documentation). */
-  _signupOrLoginButton() {
+  private signupOrLoginButton(): Locator {
     return this.page.getByRole('button', { name: 'SIGN UP OR LOGIN', exact: true });
   }
-  _firstNameInput() {
+  private firstNameInput(): Locator {
     return this.page.locator('input[placeholder="First Name"]:visible').first();
   }
-  _lastNameInput() {
+  private lastNameInput(): Locator {
     return this.page.locator('input[placeholder="Last Name"]:visible').first();
   }
-  _emailInput() {
+  private emailInput(): Locator {
     return this.page.locator('input[type="email"]:visible').first();
   }
-  _passwordInput() {
+  private passwordInput(): Locator {
     return this.page.locator('input[type="password"]:visible').first();
   }
 
@@ -44,13 +46,14 @@ class AuthPage {
    * new account or by logging in to an existing one (config.auth.signUp).
    *
    * If the header already shows a user name we assume we are logged in.
+   * @returns true if an auth action was performed, false if already logged in
    */
-  async ensureLoggedIn() {
+  async ensureLoggedIn(): Promise<boolean> {
     await this.page.waitForTimeout(2500);
 
     // Already logged in? (header shows the first name, not "SIGN UP OR LOGIN")
     const alreadyLoggedIn =
-      (await this._signupOrLoginButton().count()) === 0 &&
+      (await this.signupOrLoginButton().count()) === 0 &&
       (await this.page.getByRole('button', { name: this.auth.firstName }).count()) > 0;
 
     if (alreadyLoggedIn) {
@@ -62,9 +65,9 @@ class AuthPage {
     await this.page.waitForTimeout(2000);
 
     if (this.auth.signUp) {
-      await this._signUp();
+      await this.signUp();
     } else {
-      await this._logIn();
+      await this.logIn();
     }
 
     // Wait for the modal to close (header button changes to the first name).
@@ -75,21 +78,21 @@ class AuthPage {
   }
 
   /** Fills the SIGN UP form and submits it. */
-  async _signUp() {
-    await this._firstNameInput().fill(this.auth.firstName);
-    await this._lastNameInput().fill(this.auth.lastName);
-    await this._emailInput().fill(this.auth.email);
-    await this._passwordInput().fill(this.auth.password);
+  private async signUp(): Promise<void> {
+    await this.firstNameInput().fill(this.auth.firstName);
+    await this.lastNameInput().fill(this.auth.lastName);
+    await this.emailInput().fill(this.auth.email);
+    await this.passwordInput().fill(this.auth.password);
     await this.page.getByRole('button', { name: 'SIGN UP', exact: true }).click();
   }
 
   /** Switches to the LOG IN form, fills it and submits it. */
-  async _logIn() {
+  private async logIn(): Promise<void> {
     await this.page.getByRole('button', { name: 'OR LOGIN', exact: true }).click();
     await this.page.waitForTimeout(1500);
 
-    await this._emailInput().fill(this.auth.email);
-    await this._passwordInput().fill(this.auth.password);
+    await this.emailInput().fill(this.auth.email);
+    await this.passwordInput().fill(this.auth.password);
 
     // Tick the "remember me" checkbox if the form shows one (Bubble default).
     const remember = this.page.locator('input[type="checkbox"]:visible').first();
@@ -100,5 +103,3 @@ class AuthPage {
     await this.page.getByRole('button', { name: 'LOG IN', exact: true }).click();
   }
 }
-
-module.exports = { AuthPage };
