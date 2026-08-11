@@ -1,0 +1,22 @@
+{
+  "name": "noestella-qa-automation-test",
+  "version": "1.0.0",
+  "description": "Playwright (Node.js) script that reads 50 rows from an Excel file and submits them into the dynamic web form at https://www.theautomationchallenge.com/",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "generate-data": "node scripts/generate-data.js",
+    "test": "node src/index.js --rows 5"
+  },
+  "keywords": [
+    "playwright",
+    "qa-automation",
+    "excel",
+    "web-forms"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "playwright": "^1.62.1"
+  }
+}
