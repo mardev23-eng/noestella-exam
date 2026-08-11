@@ -46,19 +46,18 @@ EXCEL_FILE=data/employee-data.xlsx EXCEL_SHEET=Data npm start
 
 ```bash
 npm start                    # full 50-row run
-npm test                     # smoke test with only 5 rows
 node src/index.js --rows 10  # any custom row count
 ```
 
-Optional environment variables (all have defaults, see `src/config.js`):
+Environment variables (non-sensitive ones have defaults; `AUTH_*` are **required** and have no defaults — the script fails fast if they are missing):
 
 | Variable         | Default                            | Purpose                          |
 | ---------------- | ---------------------------------- | -------------------------------- |
 | `CHALLENGE_URL`  | `https://www.theautomationchallenge.com/` | Target site              |
-| `AUTH_FIRST_NAME`| `Aberon`                           | First name (sign-up only)        |
-| `AUTH_LAST_NAME` | `Badjo`                            | Last name (sign-up only)         |
-| `AUTH_EMAIL`     | `aberon.badjo@gmail.com`           | Account email                    |
-| `AUTH_PASSWORD`  | `23Six907`                         | Account password                 |
+| `AUTH_FIRST_NAME`| **required**                       | First name (sign-up only)        |
+| `AUTH_LAST_NAME` | **required**                       | Last name (sign-up only)         |
+| `AUTH_EMAIL`     | **required**                       | Account email                    |
+| `AUTH_PASSWORD`  | **required**                       | Account password                 |
 | `AUTH_SIGNUP`    | `false`                            | `true` creates a new account     |
 | `EXCEL_FILE`     | `data/challenge.xlsx`          | Input workbook               |
 | `EXCEL_SHEET`    | `data`                         | Worksheet name               |
@@ -137,11 +136,12 @@ with no manual intervention.
 
 ## Assumptions & limitations
 
-- The account **Aberon Badjo / aberon.badjo@gmail.com** already exists on the
-  site, so the default flow is **login**. Set `AUTH_SIGNUP=true` to register a
-  fresh account instead.
+- The default flow logs into an **existing account** on the site, so it
+  requires `AUTH_EMAIL` / `AUTH_PASSWORD` (set locally in `.env` or injected
+  in CI via the **QA** environment secrets). Set `AUTH_SIGNUP=true` to register
+  a fresh account instead (requires `AUTH_FIRST_NAME` / `AUTH_LAST_NAME` too).
 - The site's reCAPTCHA is a custom visual checkbox; the script clicks it. If the
   site ever serves Google's **image-grid challenge** instead, solving that would
   require a human or a paid solver service — out of scope for this demo.
 - Field values are read verbatim from the Excel file (dates as strings such as
-  `MM/DD/YYYY`), matching how the generator writes them.
+  `DD/MM/YYYY`), matching the real `data/challenge.xlsx` workbook.

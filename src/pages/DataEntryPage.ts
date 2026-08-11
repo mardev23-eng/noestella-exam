@@ -274,4 +274,25 @@ export class DataEntryPage {
     if ((await counter.count()) === 0) return null;
     return (await counter.first().innerText()).trim();
   }
+
+  /**
+   * Reads the CURRENT value of every visible form input, keyed by its
+   * semantic prefix. Lets a test assert that each field holds exactly the
+   * Excel value after filling.
+   */
+  async readRoundValues(): Promise<Record<string, string>> {
+    return this.page.evaluate((list: string[]) => {
+      const result: Record<string, string> = {};
+      for (const prefix of list) {
+        const els = [
+          ...document.querySelectorAll<HTMLInputElement>(`input[id^="${prefix}_input_field_"]`)
+        ];
+        const real = els.find(
+          (el) => el.offsetParent !== null && el.getBoundingClientRect().width > 0
+        );
+        result[prefix] = real ? real.value : '';
+      }
+      return result;
+    }, Object.keys(this.mapping));
+  }
 }

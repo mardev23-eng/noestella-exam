@@ -4,12 +4,30 @@
  * Central configuration for the automation script.
  *
  * Values can be overridden via environment variables (loaded from `.env` for
- * local development, or injected directly by CI/CD — see src/env.ts) so that
- * no credentials are hard-coded in the main flow. The defaults below are used
- * for the technical-test run.
+ * local development, or injected directly by CI/CD — see src/env.ts).
+ *
+ * SECURITY: account credentials are never hard-coded here. The AUTH_* values
+ * are required from the environment and the app fails fast if they are
+ * missing, so the repo stays free of secrets.
  */
 
 import './env';
+
+/**
+ * Reads a required environment variable, failing fast with a helpful message
+ * when it is unset, so no credential ever ships in the codebase.
+ */
+function requireEnv(name: string): string {
+  const value = process.env[name];
+  if (!value) {
+    throw new Error(
+      `Environment variable "${name}" is not set. ` +
+        'Copy .env.example to .env for local development, or inject it in CI ' +
+        '(see .github/workflows/qa.yml and the "QA" environment secrets).'
+    );
+  }
+  return value;
+}
 
 export interface AuthConfig {
   firstName: string;
@@ -40,10 +58,10 @@ const config: AppConfig = {
 
   // Account used to log in / sign up on the challenge site.
   auth: {
-    firstName: process.env.AUTH_FIRST_NAME || 'Aberon',
-    lastName: process.env.AUTH_LAST_NAME || 'Badjo',
-    email: process.env.AUTH_EMAIL || 'aberon.badjo@gmail.com',
-    password: process.env.AUTH_PASSWORD || '23Six907',
+    firstName: requireEnv('AUTH_FIRST_NAME'),
+    lastName: requireEnv('AUTH_LAST_NAME'),
+    email: requireEnv('AUTH_EMAIL'),
+    password: requireEnv('AUTH_PASSWORD'),
     signUp: (process.env.AUTH_SIGNUP || 'false') === 'true'
   },
 

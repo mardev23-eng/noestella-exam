@@ -16,7 +16,6 @@
  *
  * Usage:
  *   npm start                       # full 50-row run
- *   npm test                        # smoke run with only 5 rows
  *   node src/index.ts --rows 10     # any custom row count
  *   HEADLESS=false npm start        # watch the run in a visible browser
  */

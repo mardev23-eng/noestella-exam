@@ -46,21 +46,31 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: E2E tests (setup auth + smoke)
+      - name: E2E test (enter all 50 Excel rows)
         run: npm run test:e2e
 
-      - name: 5-row smoke run (library runner)
-        run: npm test
+      # Always publish the test evidence (HTML report, videos, traces, failure
+      # screenshots) so every run — green, red, or cancelled — has a
+      # downloadable artifact. `run-info/` is written unconditionally so the
+      # artifact always contains at least one file even if the tests crashed
+      # before producing reports.
+      - name: Save run status
+        if: always()
+        run: |
+          mkdir -p run-info
+          echo "job=${{ job.status }}" > run-info/status.txt
+          echo "github_ref=${{ github.ref }}" >> run-info/status.txt
+          echo "github_sha=${{ github.sha }}" >> run-info/status.txt
 
-      # Always upload the test evidence (HTML report, videos, traces, failure
-      # screenshots) so every run — green or red — has downloadable artifacts.
       - name: Upload test artifacts
-        if: ${{ !cancelled() }}
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: test-artifacts
           path: |
+            run-info/
             test-results/
             playwright-report/
             failure-state.png
-          if-no-files-found: ignore
+          if-no-files-found: warn
+          retention-days: 14
