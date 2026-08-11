@@ -14,12 +14,12 @@ jobs:
     environment: QA
 
     # Environment for CI/CD — values are injected here (not in a committed
-    # .env). GitHub secrets provide the credentials; if unset, the script
+    # .env). Credentials live in the "QA" environment; if unset, the script
     # falls back to its defaults (see src/config.ts).
     env:
       CHALLENGE_URL: https://www.theautomationchallenge.com/
-      AUTH_EMAIL: ${{ secrets.AUTH_EMAIL }}
-      AUTH_PASSWORD: ${{ secrets.AUTH_PASSWORD }}
+      AUTH_EMAIL: ${{ vars.AUTH_EMAIL }}
+      AUTH_PASSWORD: ${{ vars.AUTH_PASSWORD }}
       HEADLESS: 'true'
       TOTAL_ROWS: '5'
 
