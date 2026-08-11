@@ -10,6 +10,8 @@ jobs:
   automation:
     name: Run automation + tests
     runs-on: ubuntu-latest
+    # Secrets (AUTH_EMAIL / AUTH_PASSWORD) live in the "QA" environment.
+    environment: QA
 
     # Environment for CI/CD — values are injected here (not in a committed
     # .env). GitHub secrets provide the credentials; if unset, the script
