@@ -20,7 +20,6 @@ jobs:
       CHALLENGE_URL: https://www.theautomationchallenge.com/
       AUTH_EMAIL: ${{ secrets.AUTH_EMAIL }}
       AUTH_PASSWORD: ${{ secrets.AUTH_PASSWORD }}
-      AUTH_SIGNUP: 'false'
       HEADLESS: 'true'
       TOTAL_ROWS: '5'
 

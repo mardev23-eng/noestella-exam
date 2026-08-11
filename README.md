@@ -54,11 +54,8 @@ Environment variables (non-sensitive ones have defaults; `AUTH_*` are **required
 | Variable         | Default                            | Purpose                          |
 | ---------------- | ---------------------------------- | -------------------------------- |
 | `CHALLENGE_URL`  | `https://www.theautomationchallenge.com/` | Target site              |
-| `AUTH_FIRST_NAME`| **required**                       | First name (sign-up only)        |
-| `AUTH_LAST_NAME` | **required**                       | Last name (sign-up only)         |
 | `AUTH_EMAIL`     | **required**                       | Account email                    |
 | `AUTH_PASSWORD`  | **required**                       | Account password                 |
-| `AUTH_SIGNUP`    | `false`                            | `true` creates a new account     |
 | `EXCEL_FILE`     | `data/challenge.xlsx`          | Input workbook               |
 | `EXCEL_SHEET`    | `data`                         | Worksheet name               |
 | `TOTAL_ROWS`     | `50`                               | Rounds to process                |
@@ -69,7 +66,7 @@ Environment variables (non-sensitive ones have defaults; `AUTH_*` are **required
 ```
 node src/index.js
   → load 50 rows from Excel (exceljs)
-  → open the site, log in (or sign up if AUTH_SIGNUP=true)
+  → open the site, log in with the configured account
   → click "Start"
   → for each row:
       fill the 7 fields of the current round
@@ -85,7 +82,7 @@ the site is isolated:
 | ---- | -------------- |
 | `src/config.js` | URLs, credentials, Excel path, field mapping |
 | `src/excel-reader.js` | Reads rows from the workbook |
-| `src/pages/AuthPage.js` | Login / sign-up flows |
+| `src/pages/AuthPage.js` | Login flow |
 | `src/pages/DataEntryPage.js` | Dynamic form filling, submit, round-waiting |
 | `src/recaptcha-handler.js` | Detects and clears the random reCAPTCHA pop-up |
 | `src/index.js` | Orchestrator / entry point |
@@ -136,10 +133,9 @@ with no manual intervention.
 
 ## Assumptions & limitations
 
-- The default flow logs into an **existing account** on the site, so it
-  requires `AUTH_EMAIL` / `AUTH_PASSWORD` (set locally in `.env` or injected
-  in CI via the **QA** environment secrets). Set `AUTH_SIGNUP=true` to register
-  a fresh account instead (requires `AUTH_FIRST_NAME` / `AUTH_LAST_NAME` too).
+- The flow logs into an **existing account** on the site, so it requires
+  `AUTH_EMAIL` / `AUTH_PASSWORD` (set locally in `.env` or injected in CI via
+  the **QA** environment secrets). The automation never signs up accounts.
 - The site's reCAPTCHA is a custom visual checkbox; the script clicks it. If the
   site ever serves Google's **image-grid challenge** instead, solving that would
   require a human or a paid solver service — out of scope for this demo.

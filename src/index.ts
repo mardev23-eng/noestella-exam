@@ -8,7 +8,7 @@
  * in first.
  *
  * Flow:
- *   browser -> auth (sign up / log in) -> Start -> for each row:
+ *   browser -> auth (log in) -> Start -> for each row:
  *   fill 7 fields -> Submit -> wait for the next round -> repeat.
  *
  * Design pattern: Page Object Model (POM) + small modules, with a thin
@@ -64,7 +64,7 @@ async function main(): Promise<void> {
     const auth = new AuthPage(page, config.auth);
     const didAuth = await auth.ensureLoggedIn();
     console.log(
-      `[${elapsed(startTime)}s] ${didAuth ? (config.auth.signUp ? 'Signed up' : 'Logged in') : 'Already logged in'}`
+      `[${elapsed(startTime)}s] ${didAuth ? 'Logged in' : 'Already logged in'}`
     );
 
     // --- 4. Start the challenge -------------------------------------------

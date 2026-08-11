@@ -12,14 +12,13 @@
  *   - after the 50th submit, the app reached its completion state (Submit
  *     gone, form cleared).
  *
- * It runs on an isolated fresh account (src/fresh-account.ts) so it is
- * repeatable and order-independent.
+ * It logs in with the configured account (AUTH_EMAIL / AUTH_PASSWORD) — no
+ * sign-up.
  */
 
 import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import config from '../src/config';
-import { freshAuthConfig } from '../src/fresh-account';
 import { readRows } from '../src/excel-reader';
 import { AuthPage } from '../src/pages/AuthPage';
 import { DataEntryPage } from '../src/pages/DataEntryPage';
@@ -38,7 +37,7 @@ test('enters all 50 Excel rows into the challenge form', async ({ page }) => {
 
   await page.goto('/');
 
-  await new AuthPage(page, freshAuthConfig()).ensureLoggedIn();
+  await new AuthPage(page, config.auth).ensureLoggedIn();
 
   const dataEntry = new DataEntryPage(page, config.fieldMapping);
   await dataEntry.start();

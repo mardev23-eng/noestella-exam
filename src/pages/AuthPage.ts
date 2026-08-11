@@ -4,12 +4,13 @@
  * Page Object: authentication modal of The Automation Challenge.
  *
  * Flow observed on the live site:
- *   1. Clicking "Start" opens a SIGN UP / LOG IN modal.
- *   2. The modal offers a SIGN UP form (First Name, Last Name, Email,
- *      Password) and an "OR LOGIN" switch that reveals a LOG IN form
- *      (Email, Password).
- *   3. On success the modal closes and the header shows the user's first
- *      name instead of "SIGN UP OR LOGIN".
+ *   1. The header shows a "SIGN UP OR LOGIN" button while logged out.
+ *   2. Clicking "Start" opens the auth modal; "OR LOGIN" reveals a LOG IN
+ *      form (Email, Password).
+ *   3. On success the modal closes and the header button is replaced by the
+ *      account's name (so "SIGN UP OR LOGIN" disappearing means success).
+ *
+ * This automation uses the LOG IN flow only — no sign-up.
  */
 
 import type { Locator, Page } from 'playwright';
@@ -28,12 +29,6 @@ export class AuthPage {
   private signupOrLoginButton(): Locator {
     return this.page.getByRole('button', { name: 'SIGN UP OR LOGIN', exact: true });
   }
-  private firstNameInput(): Locator {
-    return this.page.locator('input[placeholder="First Name"]:visible').first();
-  }
-  private lastNameInput(): Locator {
-    return this.page.locator('input[placeholder="Last Name"]:visible').first();
-  }
   private emailInput(): Locator {
     return this.page.locator('input[type="email"]:visible').first();
   }
@@ -42,21 +37,16 @@ export class AuthPage {
   }
 
   /**
-   * Makes sure the session is authenticated, either by signing up a brand
-   * new account or by logging in to an existing one (config.auth.signUp).
-   *
-   * If the header already shows a user name we assume we are logged in.
-   * @returns true if an auth action was performed, false if already logged in
+   * Makes sure the session is authenticated by logging in with the configured
+   * account. The header shows "SIGN UP OR LOGIN" while logged out, so its
+   * absence is the "already logged in" signal.
+   * @returns true if a login was performed, false if already logged in
    */
   async ensureLoggedIn(): Promise<boolean> {
     await this.page.waitForTimeout(2500);
 
-    // Already logged in? (header shows the first name, not "SIGN UP OR LOGIN")
-    const alreadyLoggedIn =
-      (await this.signupOrLoginButton().count()) === 0 &&
-      (await this.page.getByRole('button', { name: this.auth.firstName }).count()) > 0;
-
-    if (alreadyLoggedIn) {
+    // Already logged in? (header no longer shows "SIGN UP OR LOGIN")
+    if ((await this.signupOrLoginButton().count()) === 0) {
       return false; // nothing to do
     }
 
@@ -64,26 +54,12 @@ export class AuthPage {
     await this.page.getByRole('button', { name: 'Start' }).click({ timeout: 20000 });
     await this.page.waitForTimeout(2000);
 
-    if (this.auth.signUp) {
-      await this.signUp();
-    } else {
-      await this.logIn();
-    }
+    await this.logIn();
 
-    // Wait for the modal to close (header button changes to the first name).
-    await this.page
-      .getByRole('button', { name: this.auth.firstName })
-      .waitFor({ state: 'visible', timeout: 30000 });
+    // Wait for the modal to close (header button changes away from
+    // "SIGN UP OR LOGIN").
+    await this.signupOrLoginButton().waitFor({ state: 'hidden', timeout: 30000 });
     return true;
-  }
-
-  /** Fills the SIGN UP form and submits it. */
-  private async signUp(): Promise<void> {
-    await this.firstNameInput().fill(this.auth.firstName);
-    await this.lastNameInput().fill(this.auth.lastName);
-    await this.emailInput().fill(this.auth.email);
-    await this.passwordInput().fill(this.auth.password);
-    await this.page.getByRole('button', { name: 'SIGN UP', exact: true }).click();
   }
 
   /** Switches to the LOG IN form, fills it and submits it. */

@@ -9,6 +9,9 @@
  * SECURITY: account credentials are never hard-coded here. The AUTH_* values
  * are required from the environment and the app fails fast if they are
  * missing, so the repo stays free of secrets.
+ *
+ * This automation only uses the LOG IN flow (no sign-up / account creation),
+ * so only email + password are required.
  */
 
 import './env';
@@ -30,12 +33,8 @@ function requireEnv(name: string): string {
 }
 
 export interface AuthConfig {
-  firstName: string;
-  lastName: string;
   email: string;
   password: string;
-  /** true -> create a brand new account (SIGN UP flow), false -> LOG IN flow */
-  signUp: boolean;
 }
 
 /** Maps each form input prefix to the matching Excel column header. */
@@ -56,13 +55,10 @@ export interface AppConfig {
 const config: AppConfig = {
   baseUrl: process.env.CHALLENGE_URL || 'https://www.theautomationchallenge.com/',
 
-  // Account used to log in / sign up on the challenge site.
+  // Account used to log in on the challenge site (login-only automation).
   auth: {
-    firstName: requireEnv('AUTH_FIRST_NAME'),
-    lastName: requireEnv('AUTH_LAST_NAME'),
     email: requireEnv('AUTH_EMAIL'),
-    password: requireEnv('AUTH_PASSWORD'),
-    signUp: (process.env.AUTH_SIGNUP || 'false') === 'true'
+    password: requireEnv('AUTH_PASSWORD')
   },
 
   // Excel file that holds the 50 rows of data to submit. The default is the

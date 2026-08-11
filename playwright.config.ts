@@ -8,11 +8,8 @@
  *   1. LIBRARY runner (main deliverable) — `npm start` runs `src/index.ts`
  *      directly with the Playwright *library*.
  *   2. TEST RUNNER — `npm run test:e2e` runs the spec in ./tests using
- *      @playwright/test. The single spec enters all 50 Excel rows on an
- *      isolated fresh account (src/fresh-account.ts), so it is repeatable
- *      and order-independent: the challenge's run state and timer are stored
- *      server-side per account, so a shared session cannot be reused
- *      across runs.
+ *      @playwright/test. The single spec enters all 50 Excel rows after
+ *      logging in with the configured account (login-only flow).
  */
 
 import { defineConfig, devices } from '@playwright/test';
